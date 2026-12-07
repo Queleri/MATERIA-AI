@@ -9,18 +9,32 @@ import ru.materia.model.specification.ProductSpecification;
 import java.util.List;
 import java.util.Locale;
 
-public class DeskCalculator {
+public class DeskCalculator implements FurnitureCalculator{
 
     private static final int TABLETOP_THICKNESS = 25;
     private static final int LEG_SIZE = 50;
+
+    @Override
+    public boolean supports(ProductSpecification specification) {
+        if (specification == null)
+            return false;
+
+        String type = specification.getProductType() == null ? "" :
+                specification.getProductType().toLowerCase(Locale.ROOT);
+
+        String name = specification.getProductName() == null ? "" :
+                specification.getProductName().toLowerCase(Locale.ROOT);
+
+        return type.contains("стол") || type.contains("desk") || type.contains("table")
+                || name.contains("стол") || name.contains("desk") || name.contains("table");
+    }
+
 
     public List<FurniturePart> calculate(ProductSpecification specification) {
         if (specification == null)
             throw new IllegalArgumentException("Спецификация стола не может быть null");
 
-        String productType = specification.getProductType().toLowerCase(Locale.ROOT);
-
-        if (!productType.contains("стол") && !productType.contains("desk") && !productType.contains("table"))
+        if (!supports(specification))
             throw new IllegalArgumentException("Данный калькулятор поддерживает только столы");
 
         ProductDimensions dimensions = specification.getDimensions();
