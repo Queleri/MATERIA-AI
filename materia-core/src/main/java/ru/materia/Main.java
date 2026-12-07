@@ -1,6 +1,8 @@
 package ru.materia;
 
+import ru.materia.model.FurniturePart;
 import ru.materia.model.specification.ProductSpecification;
+import ru.materia.service.DeskCalculator;
 import ru.materia.service.ai.FallbackProductAnalyzer;
 import ru.materia.service.ai.GeminiProductAnalyzer;
 import ru.materia.service.ai.gemini.GeminiRequestBuilder;
@@ -10,6 +12,7 @@ import ru.materia.service.ai.http.AiHttpClient;
 import ru.materia.service.json.ProductJsonConverter;
 
 import java.io.IOException;
+import java.util.List;
 
 
 public class Main {
@@ -48,6 +51,15 @@ public class Main {
 
         ProductSpecification specification = analyzer.analyze(description);
 
+        System.out.println("=== Спецификация изделия ===");
         System.out.println(converter.toJson(specification));
+
+        DeskCalculator calculator = new DeskCalculator();
+        List<FurniturePart> parts = calculator.calculate(specification);
+
+        System.out.println("\n=== Конструктивные детали ===");
+
+        for (FurniturePart part : parts)
+            System.out.println(part);
     }
 }
